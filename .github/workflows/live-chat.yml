@@ -1,0 +1,49 @@
+name: Live chat
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        working-directory: live-chat
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test tests/bilibili.test.js
+      - name: Prepare Windows environment
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call start.bat --setup-only
+      - name: Prepare Linux environment
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libopus0
+          python -m venv .venv
+          .venv/bin/python setup_voice.py
+      - name: Test Mandarin synthesis and USB packet framing
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            .venv/Scripts/python.exe -X utf8 -m unittest discover -s tests
+          else
+            .venv/bin/python -m unittest discover -s tests
+          fi

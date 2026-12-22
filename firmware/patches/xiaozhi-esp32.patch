@@ -163,10 +163,20 @@ index 31de205..cec5df8 100644
      aborted_ = true;
      if (protocol_) {
 diff --git a/main/application.h b/main/application.h
-index f2b9a00..68f01d1 100644
+index f2b9a00..8127aa8 100644
 --- a/main/application.h
 +++ b/main/application.h
-@@ -180,7 +180,6 @@ private:
+@@ -110,6 +110,9 @@ public:
+ 
+     void Reboot();
+     void WakeWordInvoke(const std::string& wake_word);
++#ifdef CONFIG_STACKCHAN_LIVE_CHAT
++    void StartLiveChat();
++#endif
+     bool UpgradeFirmware(const std::string& url, const std::string& version = "");
+     bool CanEnterSleepMode();
+     void SendMcpMessage(const std::string& payload);
+@@ -180,7 +183,6 @@ private:
      void CheckAssetsVersion();
      void CheckNewVersion();
      void InitializeProtocol();
@@ -208,7 +218,7 @@ index 7f7582b..b3dabb2 100644
              vTaskDelete(NULL);
          },
 -        "opus_codec", 2048 * 12, this, 2, &opus_codec_task_handle_);
-+        "opus_codec", 2048 * 12, this, 2, &opus_codec_task_handle_, opus_codec_core);
++        "opus_codec", 2048 * 12, this, 4, &opus_codec_task_handle_, opus_codec_core);
  }
  
  void AudioService::Stop() {

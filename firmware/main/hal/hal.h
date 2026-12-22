@@ -203,8 +203,10 @@ public:
     uint8_t getBackLightBrightness();
 
     /* --------------------------------- Xiaozhi -------------------------------- */
-    void requestXiaozhiStart()
+    using AssistantReadyCallback = void (*)();
+    void requestXiaozhiStart(AssistantReadyCallback onReady = nullptr)
     {
+        _assistant_ready = onReady;
         _xiaozhi_start_requested = true;
     }
     bool isXiaozhiStartRequested()
@@ -304,6 +306,7 @@ public:
     void clearupMicTest();
 
 private:
+    AssistantReadyCallback _assistant_ready = nullptr;
     bool _xiaozhi_start_requested = false;
 
     void xiaozhi_board_init();

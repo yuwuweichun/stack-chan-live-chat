@@ -43,6 +43,9 @@ extern "C" void app_main(void)
         hal_toggles::register_app_id(hal_toggles::App::Dance, GetMooncake().installApp(std::make_unique<AppDance>()));
         GetMooncake().installApp(std::make_unique<AppSetup>());
 
+        // Append so existing warm reboot indices keep their meaning.
+        GetMooncake().installApp(std::make_unique<AppFairy>());
+
         // Main loop
         while (1) {
             GetHAL().feedTheDog();

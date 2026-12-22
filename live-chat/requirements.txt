@@ -1,0 +1,4 @@
+piper-tts==1.3.0
+numpy>=1.26,<3
+# The x64 Windows wheel contains pyogg/opus.dll.
+PyOgg==0.6.14a1 ; sys_platform == "win32"

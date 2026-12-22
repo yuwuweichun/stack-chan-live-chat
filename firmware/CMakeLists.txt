@@ -26,3 +26,23 @@ endif()
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 project(stack-chan)
+
+# gpio_isr_handler_add enables VSYNC before the DVP event queue exists.
+# Patch only the affected driver revision, keeping managed components pristine.
+if(TARGET __idf_espressif__esp_cam_sensor AND CONFIG_IDF_TARGET_ESP32S3)
+    set(dvp_source "${CMAKE_CURRENT_SOURCE_DIR}/managed_components/espressif__esp_cam_sensor/src/driver_dvp/esp_cam_ctlr_dvp_cam.c")
+    if(EXISTS "${dvp_source}")
+        file(SHA256 "${dvp_source}" dvp_hash)
+        if(dvp_hash STREQUAL "ce89109eefdef420a3a59197f4b4bc4d951ed69853752cb41d73e173b1b849a4")
+            file(READ "${dvp_source}" dvp_code)
+            string(REPLACE "event.type = DVP_CAM_EVENT_SYNC_END;"
+                "if (dvp->event_queue == NULL) return;\n    event.type = DVP_CAM_EVENT_SYNC_END;"
+                dvp_code "${dvp_code}")
+            set(dvp_fixed "${CMAKE_CURRENT_BINARY_DIR}/esp_cam_ctlr_dvp_cam.c")
+            file(CONFIGURE OUTPUT "${dvp_fixed}" CONTENT "${dvp_code}" @ONLY)
+            get_target_property(cam_sources __idf_espressif__esp_cam_sensor SOURCES)
+            list(TRANSFORM cam_sources REPLACE "^(.*/)?esp_cam_ctlr_dvp_cam[.]c$" "${dvp_fixed}")
+            set_property(TARGET __idf_espressif__esp_cam_sensor PROPERTY SOURCES "${cam_sources}")
+        endif()
+    endif()
+endif()

@@ -1,5 +1,13 @@
 
+## Live chat
+
+[Stack-chan 弹幕助手](../live-chat/README.md) connects a Bilibili or Douyin live room to AI.AGENT or FAIRY over USB. Enable `STACKCHAN_LIVE_CHAT` for this optional feature.
+
 ## Build
+
+### Windows 开发
+
+在 ESP-IDF v6.1 的 PowerShell 中进入 `firmware` 目录。首次编译运行 `python fetch_repos.py` 拉取依赖并应用补丁。运行 `idf.py menuconfig`，确认板型为 StackChan、辅助控制台为 USB Serial/JTAG，搜索并开启 `STACKCHAN_LIVE_CHAT`。保存后执行 `idf.py build`。需要刷写时运行 `idf.py -p COM5 flash`，将 COM5 换成设备实际端口。刷写后关闭串口监视器，再连接 Chrome 扩展。
 
 ### Fetch Dependencies
 

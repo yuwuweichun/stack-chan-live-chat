@@ -1,0 +1,158 @@
+:root {
+  color-scheme: dark;
+  --mint: #86ffab;
+  --muted: #98b6a2;
+  --line: #294a37;
+  --surface: #0a140f;
+  --pad: clamp(14px, 1.5vw, 24px);
+}
+* {box-sizing:border-box; scrollbar-width:thin; scrollbar-color:#386749 transparent}
+body {margin:0; background:radial-gradient(#142a1d .8px,transparent 1px) center/16px 16px,#050c08; color:#e0f4e6; font:14px/1.55 "JetBrains Mono","DejaVu Sans Mono","Noto Sans Mono CJK SC",monospace}
+main {
+  display:grid; gap:16px; max-width:1680px; margin:auto;
+  padding:0 clamp(12px,2.4vw,40px); overflow-wrap:anywhere;
+  grid-template-columns:minmax(0,1fr);
+}
+header,.links,footer,.heading,h1,h2,label,.signal,.stats,form {display:flex; align-items:center; gap:10px}
+header,.links,footer {grid-column:1/-1}
+header,footer,.heading,label {justify-content:space-between}
+header {padding-top:20px}
+h1,h2,p,ul,ol {margin:0; padding:0; list-style:none}
+h1 {font:700 24px/1.2 monospace; letter-spacing:2px; color:var(--mint); text-shadow:0 0 14px #86ffab30}
+h2 > span:first-child,#total,#status:before,#count {color:var(--mint)}
+h1 small {font:500 16px monospace; color:#e0f4e6; padding-left:14px; border-left:1px solid #346345; margin-left:4px}
+h1 small span,#clock:before {font-size:12px; color:var(--muted); letter-spacing:1px}
+#clock:before {content:"LOCAL  "; white-space:pre}
+time,#version,.capacity,.stats b {font-family:ui-monospace,monospace; font-variant-numeric:tabular-nums}
+#clock {color:#86ffab; font-size:19px; letter-spacing:1px}
+.links,section {background:var(--surface); border:1px solid var(--line); border-radius:2px}
+.links {background:#0d1d14; padding:12px var(--pad); flex-wrap:wrap; gap:12px 28px}
+.signal {color:#b2c9ba; font-size:13px}
+.signal:before {content:""; width:7px; height:7px; border-radius:2px; border:1px solid currentColor; flex:none}
+.signal.active {color:var(--mint)}
+.signal.active:before {background:currentColor; box-shadow:0 0 0 4px #86ffab16}
+#connect {margin-left:auto; background:var(--mint); color:#062615; font-weight:650; padding:8px 18px; border:0}
+#connect.active {background:#244332; color:#e0f4e6}
+button,input {font:inherit; border-radius:2px; padding:7px 12px; border:1px solid #395f47}
+button {color:var(--mint); cursor:pointer; white-space:nowrap; background:#163422; font-size:13px}
+button:hover:enabled {filter:brightness(1.18)}
+button:disabled {color:#819b88; background:#122219; border-color:#244332; cursor:not-allowed}
+:focus-visible {outline:2px solid var(--mint); outline-offset:2px}
+input[type=text] {background:#060f09; min-width:0; width:100%; font-size:13px}
+label {font-size:13px; cursor:pointer}
+input[type=checkbox] {
+  appearance:none; margin:0; width:32px; height:18px; padding:3px; border:0;
+  border-radius:1px; background:#465e50; cursor:pointer; flex:none;
+}
+input[type=checkbox]:before {content:""; display:block; width:12px; height:12px; border-radius:2px; background:white}
+input:checked {background:var(--mint)}
+input:checked:before {transform:translateX(14px); background:#143421}
+input:disabled {opacity:.55; cursor:not-allowed}
+section {min-height:0; min-width:0; display:flex; flex-direction:column; overflow:hidden}
+.heading {background:#102518; flex:none; min-height:52px; border-bottom:1px solid var(--line); padding:10px var(--pad); flex-wrap:wrap}
+h2 {font-size:16px; font-weight:600}
+h2 > span:first-child {font:600 14px monospace}
+p,footer,#status,.stats,#source,.capacity,#log {font-size:13px; color:var(--muted)}
+.capacity,#source {background:#162f20; padding:2px 9px; border-radius:2px; font-size:12px; font-weight:400}
+#source {border:1px solid #34573f}
+#status:before {content:"> "; font-weight:bold}
+.progress,.command-list,#messages {overflow:auto; min-height:0}
+.progress {padding:var(--pad); flex:1; display:flex; flex-direction:column}
+.prompt {
+  display:grid; justify-items:center; align-content:center; text-align:center; gap:12px;
+  padding:18px 12px; flex:1 0 auto; min-height:146px; border:1px solid #295839; border-radius:2px;
+  background:
+    repeating-linear-gradient(transparent 0 3px,#0002 3px 4px),
+    radial-gradient(ellipse,#11341e, #07160d);
+  color:#b5d4bf;
+}
+.prompt svg {width:94px; filter:drop-shadow(0 0 12px #86ffab20)}
+.busy #source,.now {color:var(--mint)}
+.busy #current {font-size:18px; color:white}
+#stages {margin:16px 8px 0; color:var(--muted); font-size:13px}
+#stages li {display:flex; align-items:center; gap:14px; height:clamp(34px,5vh,50px); position:relative}
+#stages li:before {content:"[ ]"; white-space:pre; color:#759582}
+#stages .done:before {content:"[+]"; color:var(--mint)}
+#stages .now:before {content:"[>]"; color:var(--mint)}
+#stages .now {font-weight:bold}
+#status,.stats {padding:14px var(--pad); border-top:1px solid var(--line)}
+.policy {display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; padding:10px var(--pad); background:#102317}
+.policy select {font:inherit; background:#07140b; border:1px solid #395f47; border-radius:2px; padding:4px 6px; cursor:pointer}
+#mode {font-size:12px; flex:1 1 160px}
+#messages {max-height:55vh}
+#messages:not(:empty) {flex:1 1 auto}
+#messages li {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center;
+  gap:6px 10px; padding:14px var(--pad); border-bottom:1px solid var(--line);
+}
+#messages li div {grid-area:2 / 1 / 3 / 3}
+#messages button {grid-row:1 / 3}
+#messages button:first-of-type {grid-column:3}
+#messages .quiet {grid-column:4}
+.kind:before,#log time:before {content:"["}
+.kind:after,#log time:after {content:"]"}
+.kind {font-size:12px; color:#a0c8fb}
+.kind.join {color:var(--mint)}
+.kind.gift {color:#f2b9ed}
+#messages time,#log time {font-size:12px; color:#91ad9a; margin-right:6px}
+#messages button {padding:5px 9px; font-size:12px}
+#messages .quiet {background:transparent; border-color:transparent; color:#b2c7bc}
+#messages small {display:block; border:0; padding:0; margin:4px 0 0; color:#ffc477; font-size:12px}
+#messages small:empty {display:none}
+.priority {background:#153421; box-shadow:inset 3px 0 var(--mint)}
+#messages .priority small {color:var(--mint)}
+#empty:not([hidden]) {flex:1; min-height:200px; display:grid; align-content:center; justify-items:center; gap:7px; padding:16px; text-align:center}
+.cursor {font:bold 38px/1 monospace; color:var(--mint); text-shadow:0 0 14px #86ffab40; margin-bottom:12px}
+#empty {background:radial-gradient(ellipse,#0f2116,transparent 70%)}
+#empty strong {font-size:16px; font-weight:500}
+.stats {gap:28px}
+.stats b {font-size:15px; margin-left:6px}
+details {padding:0 var(--pad); border-bottom:1px solid var(--line)}
+details[open] {padding-bottom:18px}
+summary {cursor:pointer; display:flex; align-items:center; justify-content:space-between; font-weight:550; padding:15px 0}
+summary:after {content:"[+]"; color:var(--mint); font:14px monospace}
+[open]>summary:after {content:"[-]"}
+details label {margin-bottom:14px}
+details p {font-size:12px; margin-top:10px}
+#dance,#settings label {width:100%}
+#settings,#settings label {display:grid; gap:6px; margin:0}
+#log li {padding:6px 0}
+#log:empty:before {content:"暂无运行记录"}
+#status.warn,.warn {color:#ffc477}
+footer {font-size:12px; padding-bottom:16px}
+@media(min-width:800px) {
+  main {grid-template-columns:minmax(314px,1fr) minmax(0,1.35fr)}
+  #queue {grid-column:2; grid-row:3/span 2}
+  #messages {max-height:100vh}
+}
+@media(800px <= width < 1100px) {
+  .command-list {max-height:50vh}
+  #messages {flex-basis:0}
+}
+@media(min-width:1100px) {
+  main {
+    height:100dvh; min-height:680px;
+    grid-template-columns:1fr 1.6fr 1.08fr;
+    grid-template-rows:auto auto minmax(0,1fr) auto;
+  }
+  #queue {grid-row:3}
+  #messages {max-height:none}
+}
+@media(max-width:799px) {
+  #queue {grid-row:3}
+  #stages {display:flex; justify-content:space-between; margin:12px 0 0}
+  #stages li {flex-direction:column; height:auto; gap:6px; font-size:12px}
+  h1 small span,#clock:before {display:none}
+  .prompt {min-height:110px}
+  .prompt svg {width:60px}
+}
+@media(max-width:520px) {
+  h1 svg {width:32px}
+  h1 {font-size:16px; gap:7px}
+  h1 small {padding-left:8px; font-size:13px}
+  #clock {display:none}
+  #room {order:1; width:100%}
+  .links {gap:12px}
+  #messages li div {grid-area:2 / 1 / 3 / -1}
+  #messages button {grid-row:1}
+}

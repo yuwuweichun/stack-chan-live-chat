@@ -1,0 +1,99 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>
+<pre id="result">WAIT</pre>
+<iframe src="../extension/panel.html"></iframe>
+<script>
+const frame = document.querySelector("iframe");
+const result = document.querySelector("#result");
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function check(ok, reason) { if (!ok) throw Error(reason); }
+frame.onload = async () => {
+  try {
+    const win = frame.contentWindow;
+    // Use the page virtual clock instead of a separate worker clock.
+    win.Worker = class { postMessage() { setTimeout(() => this.onmessage(), 12); } };
+    const get = id => win.document.getElementById(id);
+    let choices = [], opened = 0, rx;
+    const chunks = [];
+    const port = {
+      getInfo: () => ({usbVendorId: 0x303a, usbProductId: 0x1001}),
+      open: async () => { opened++; }, close: async () => {},
+      readable: new ReadableStream({start(c) { rx = c; }}),
+      writable: new WritableStream({write(bytes) { chunks.push(bytes); }})
+    };
+    Object.defineProperty(win.navigator, "serial", {value: {getPorts: async () => choices}});
+    await win.connect(true);
+    choices = [port, port];
+    await win.connect(true);
+    check(!opened, "no arbitrary port selection");
+    choices = [port, {getInfo: () => ({usbVendorId: 1})}];
+    win.reconnect();
+    await wait(10);
+    check(opened === 1 && !get("send").disabled, "unique authorized port");
+    const push = line => rx.enqueue(new TextEncoder().encode(line + "\n"));
+    push("[info] [Launcher] on open");
+    await wait(10);
+    check(get("send").disabled, "block startup menu");
+    push("I (123) StateMachine: State: activating -> idle");
+    await wait(10);
+    win.fetch = async () => new Response(new Uint8Array(1583));
+    await win.send("你好");
+    check(chunks.map(c => c.length).join() === "512,512,512,66", "paced writes " + chunks.length);
+    const prefix = new TextDecoder().decode(chunks[0]).slice(1,14);
+    push(prefix + "received");
+    push(prefix + "sent");
+    push(prefix + "speaking");
+    push("I (163503) ReplyAudio: id=1 end=stop rx=63");
+    await wait(10);
+    check(get("send").disabled, "playback alone must not imply idle");
+    push("I (163504) StateMachine: State: speaking -> idle");
+    await wait(10);
+    check(!get("send").disabled, "metrics before idle");
+    const voice = [];
+    win.fetch = async (_, options) => {
+      voice.push(options.body);
+      return new Response(new Uint8Array([1, 65]));
+    };
+    win.display({count: 0});
+    get("auto").click();
+    win.display({kind: "gift", text: "小绿送出了礼物"});
+    const next = () => get("messages").querySelector("button").click();
+    next();
+    await wait(20);
+    const command = () => new TextDecoder().decode(chunks.at(-1)).trim();
+    check(/^SCD [0-9a-f]{8}$/.test(command()) && !voice.length, "gift bypasses TTS");
+    const danceAck = "SC2 " + command().slice(4) + " ";
+    push(danceAck + "dancing");
+    await wait(20);
+    check(get("dance").disabled && get("status").textContent.includes("摇摆"), "dance pending");
+    win.display({kind: "join", text: "小青"});
+    win.display({kind: "join", text: "小红"});
+    check(get("messages").children.length === 1, "group arrivals");
+    next();
+    await wait(20);
+    check(!voice.length, "no speech during dance");
+    push(danceAck + "done");
+    await wait(20);
+    check(voice.length === 1 && voice[0].includes("欢迎") && voice[0].includes("小青、小红"), "welcome by name");
+    push(command().slice(0, 13) + "sent");
+    push(command().slice(0, 13) + "timeout");
+    await wait(10);
+    get("dance").click();
+    await wait(10);
+    check(command().startsWith("SCD ") && voice.length === 1, "manual dance");
+    push("SC2 " + command().slice(4) + " interrupted");
+    await wait(10);
+    check(!get("dance").disabled && !get("messages").children.length, "interruption releases queue");
+    get("join").click();
+    win.display({kind: "join", text: "小白"});
+    check(!get("messages").children.length, "opt out");
+    get("connect").click();
+    await wait(20);
+    win.reconnect();
+    await wait(10);
+    check(opened === 1 && get("send").disabled, "respect manual disconnect");
+    result.textContent = "PASS";
+  } catch (e) { result.textContent = "FAIL " + e; }
+};
+</script>

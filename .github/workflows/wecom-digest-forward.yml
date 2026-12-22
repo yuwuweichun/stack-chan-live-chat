@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   forward:
+    if: github.repository == 'm5stack/StackChan'
     runs-on: ubuntu-latest
     steps:
       - name: Require dispatch PAT

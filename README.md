@@ -1,32 +1,39 @@
-# StackChan Open-Source
+# Stack-chan Live Chat
 
-<img src="https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/K151_stack_chan_main_pictures_01.webp" width="60%">
+让 Stack-chan 回答 B 站和抖音直播间的弹幕，欢迎新观众，收到礼物时用表情和动作回应。
 
-Here are StackChan related open-source resources, including source code of the StackChan firmware, remote controller firmware, mobile app (iOS and Android), and server. 
+这是基于 [M5Stack StackChan](https://github.com/m5stack/StackChan) 的社区项目。Chrome 扩展读取直播间网页上的新消息，电脑用 Piper 把选中的文字合成为普通话，经 USB 发送给机器人。机器人使用已配置的小智服务生成回答。直播推流仍由直播姬、直播伴侣等工具负责。
 
-Update of this repo could be a little late than the released firmware and mobile app. 
+[使用指南](live-chat/README.md) · [固件编译](firmware/README.md) · [FAIRY 动画](preview/fairy/README.md) · [上游项目说明](UPSTREAM.md)
 
-----
+![弹幕助手界面示例，展示当前回答和排队的弹幕](preview/live-chat/terminal.png)
 
-<img src="https://cdn.shopify.com/s/files/1/0056/7689/2250/files/5a589623895f65487717894d9240f6b8.png" width="60%">
+## Windows 快速开始
 
-**StackChan is a super kawaii AI desktop robot co-created by M5Stack and the user community.** It uses the M5Stack **flagship IoT development kit [CoreS3](https://docs.m5stack.com/en/core/CoreS3)** as its main controller, powered by an ESP32-S3 SoC featuring a 240 MHz dual-core processor, with 16MB Flash and 8MB PSRAM onboard, and supporting Wi-Fi and BLE. The main unit also integrates a 2.0-inch capacitive touch display with a high-strength glass cover, a 0.3 MP camera, a proximity & ambient light sensor, a 9-axis IMU (accelerometer + gyroscope + magnetometer), a microSD card slot, a 1W speaker, dual microphones, and power/reset buttons. 
+准备 Git、带 Python Launcher 的 **Python 3.12 x64**、Chrome 和一根 USB 数据线。已刷入本项目弹幕固件的设备可以直接沿用。
 
-The **robot body**, connected to the main unit, includes a USB-C interface for power and data, a 550 mAh battery, two feedback servos (360-degree continuous rotation on the horizontal axis and 90-degree movement on the vertical axis), two rows totaling 12 RGB LEDs, infrared transmitter and receiver, a three-zone touch panel, and a full-featured NFC module. 
+在 PowerShell 中运行以下命令，后续也可以双击 `live-chat\start.bat`。
 
-The **factory firmware** is feature-rich, including an AI Agent, lively and expressive animations, ESP-NOW wireless remote control, and online app downloads. It can connect to a mobile app for video viewing, remote avatar control, and more, and also supports online updates (OTA). The product also supports programming via Arduino, UiFlow2, and other methods, and can connect to various expansion units in the M5Stack ecosystem, making it easy to implement a wide range of custom functions. 
+```powershell
+git clone https://github.com/yuwuweichun/stack-chan-live-chat.git
+cd stack-chan-live-chat
+.\live-chat\start.bat
+```
 
-> ⚠️ Do not forcibly rotate any movable parts connected to the motors by hand when you are unsure whether the motors are powered and under control, as this may cause hardware damage. 
+1. 等待终端显示「本地语音服务已就绪」，保持终端打开。首次运行会创建虚拟环境并下载依赖和约 61 MiB 的中文模型。
+2. 打开 Chrome 的 `chrome://extensions`，启用开发者模式，点「加载已解压的扩展程序」，选择 `live-chat/extension`。
+3. 连接已启用 `STACKCHAN_LIVE_CHAT` 的机器人，让它进入 **AI.AGENT** 或 **FAIRY** 并联网待机。原厂固件需要先按[固件说明](firmware/README.md)重新编译和刷写。
+4. 在普通网页点击扩展图标，连接机器人，用「发送测试」试问一句。确认机器人回答后，再到直播间网页点击扩展图标，保持网页与控制页开启。
 
-- Purchase link: [M5Stack Official Store](https://shop.m5stack.com/products/stackchan-kawaii-co-created-open-source-ai-desktop-robot) | [淘宝 Taobao](https://item.taobao.com/item.htm?id=1042238294510)
+**公开直播前建议先关闭自动转发，手动筛选弹幕。** 本地合成的语音会传给机器人配置的 AI 服务，内容可能包括昵称。请使用不含私人资料的直播专用智能体。扩展依赖网页布局，礼物识别仅用于互动。详细限制、Linux 启动方法和故障排查见[弹幕助手说明](live-chat/README.md)。
 
-- Product document page: [English](https://docs.m5stack.com/en/StackChan) | [日本語](https://docs.m5stack.com/ja/StackChan) | [中文](https://docs.m5stack.com/zh_CN/StackChan)
+## 开发与验证
 
-- Board support package: https://github.com/m5stack/StackChan-BSP
+- [live-chat/](live-chat/) 包含 Chrome 扩展、语音服务、启动脚本和测试。修改扩展后在扩展管理页重新加载，再刷新直播间。
+- [firmware/](firmware/) 包含 ESP32-S3 固件、小智补丁和 USB 通信逻辑。弹幕入口默认关闭。
+- [preview/](preview/) 包含界面示例、FAIRY 图层和固件编译需要的资源包。
+- [GitHub Actions](https://github.com/yuwuweichun/stack-chan-live-chat/actions/workflows/live-chat.yml) 在 Windows 和 Linux 上测试弹幕解析、中文语音合成及 Opus 分帧。真实 USB、摄像头和平台开播需要在设备上验证。
 
-Thank you to the contributors of the StackChan community, especially: 
+## 来源与许可
 
-| ![](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/avatar_stack_chan.jpg) | ![](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/avatar_takao.jpg) |
-| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| [@stack_chan](https://x.com/stack_chan)                                          | [@mongonta555](https://x.com/mongonta555)                                   |
-| Shinya Ishikawa                                                                  | Takao Akaki                                                                 |
+保留 M5Stack 上游提交历史、原作者署名和各组件许可。固件见 [MIT 许可](firmware/LICENSE)，[遥控器](remote/code/LICENSE)、[服务端](server/LICENSE)及第三方组件分别遵循各自许可。FAIRY 图层来源见[资源说明](preview/fairy/README.md)。语音模型和运行依赖在本机下载，使用或分发时请核对各自许可。

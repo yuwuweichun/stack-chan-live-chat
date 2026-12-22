@@ -26,7 +26,13 @@ file(GLOB_RECURSE STACK_CHAN_SOURCES
 set(STACK_CHAN_INCLUDE_DIRS 
     "."
 )
-list(APPEND STACK_CHAN_SOURCES main.cpp)
+list(APPEND STACK_CHAN_SOURCES main.cpp apps/app_fairy/fairy_layers.S)
+set(FAIRY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../preview/fairy")
+if(NOT CMAKE_SCRIPT_MODE_FILE)
+    set_source_files_properties(apps/app_fairy/fairy_layers.S PROPERTIES
+        COMPILE_OPTIONS "-Wa,-I${FAIRY_DIR}"
+        OBJECT_DEPENDS "${FAIRY_DIR}/fairy_layers.bin")
+endif()
 
 # Define source files
 set(SOURCES "audio/audio_codec.cc"

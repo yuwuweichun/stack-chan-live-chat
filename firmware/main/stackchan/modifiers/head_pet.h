@@ -39,6 +39,10 @@ public:
 
     void _update(Modifiable& stackchan) override
     {
+        if (!stackchan.hasAvatar() || stackchan.avatar().isModifyLocked() || stackchan.motion().isModifyLocked()) {
+            _event_swipe = false;
+            return;
+        }
         uint32_t now = GetHAL().millis();
 
         // 处理“被抚摸中”事件

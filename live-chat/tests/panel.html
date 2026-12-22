@@ -1,0 +1,182 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>
+<pre id="result">WAIT</pre>
+<iframe src="../extension/panel.html"></iframe>
+<script>
+const frame = document.querySelector("iframe");
+const result = document.querySelector("#result");
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+function check(value, message) { if (!value) throw Error(message); }
+frame.onload = async () => {
+  try {
+    const win = frame.contentWindow;
+    const doc = win.document;
+    const get = id => doc.getElementById(id);
+    frame.height = 720;
+    const layout = () => [...doc.querySelectorAll("#monitor, #monitor > *, #queue, #queue > *, footer")]
+      .map(node => JSON.stringify(node.getBoundingClientRect())).join();
+    for (const width of [1200, 1440]) {
+      frame.width = width;
+      const panels = [...doc.querySelectorAll("section")].map(node => node.getBoundingClientRect());
+      check(panels.length === 3 && panels.every(box =>
+        box.top === panels[0].top && box.bottom === panels[0].bottom), "aligned columns");
+      const before = layout();
+      const toggle = get("logBox").querySelector("summary");
+      toggle.click();
+      for (let i = 0; i < 50; i++) win.logEvent("日志" + i);
+      const list = doc.querySelector(".command-list");
+      check(list.scrollHeight > list.clientHeight, "long log scrolls inside tools");
+      check(layout() === before, "expanded log keeps layout stable");
+      toggle.click();
+      check(layout() === before, "collapsed log keeps layout stable");
+    }
+    const sent = [];
+    const spoken = [];
+    win.fetch = async (_, options) => {
+      spoken.push(options.body);
+      return new Response(new Uint8Array([1, 65]));
+    };
+    let rx;
+    const port = {
+      open: async () => {}, close: async () => {},
+      readable: new ReadableStream({start(controller) { rx = controller; }}),
+      writable: new WritableStream({write(bytes) { sent.push(new TextDecoder().decode(bytes).trimStart()); }})
+    };
+    Object.defineProperty(win.navigator, "serial", {value: {requestPort: async () => port}});
+    get("connect").click();
+    await wait(20);
+    check(get("auto").disabled, "no room bound");
+    win.display({count: 1, room: "original"});
+    check(!get("auto").disabled, "bound");
+    const rows = () => [...get("messages").children];
+    const push = text => rx.enqueue(new TextEncoder().encode(text));
+    const ack = state => push(sent.at(-1).slice(0, 13) + state + "\n");
+    const stop = () => push("I (60983) StateMachine: State: speaking -> idle\n");
+    const drain = () => push("I (62353) ReplyAudio: id=1 end=stop rx=308\n");
+    check(get("delay").value === "1", "one second by default");
+    check(get("auto").checked, "automatic by default");
+    const answered = {text: "你好", key: "original/42", ttl: 0};
+    win.display(answered);
+    for (const text of ["你好", "第二", "第三", "第四"]) win.display({text});
+    await wait(10);
+    check(sent.length === 1 && rows().length === 3, "auto + deduplication");
+    check(get("current").textContent === "你好" && get("count").textContent === "3", "active separated");
+    check(/^SC2 [a-f0-9]{8} 0002\n\x01A$/.test(sent[0]), "frame encoding");
+    const prefix = sent[0].slice(0, 13);
+    push("logs\r\nSC2 00000000 busy\n" + prefix + "rece");
+    push("ived\r\n" + prefix + "sent\n");
+    await wait(20);
+    check(get("send").disabled && get("status").textContent.includes("等待语音"), "partial lines");
+    ack("speaking");
+    await wait(10);
+    check(get("send").disabled && !rows()[1].querySelector("button").disabled, "can select while speaking");
+    rows()[2].querySelector("button").click();
+    rows().find(row => row.textContent.includes("第三")).querySelector("button").click();
+    await wait(1100);
+    check(sent.length === 1 && get("current").textContent === "你好", "no interruption");
+    stop();
+    await wait(10);
+    check(sent.length === 1 && get("send").disabled, "draining");
+    drain();
+    await wait(20);
+    check(spoken.join() === "你好,第三" && rows().length === 2, "priority");
+    check(get("total").textContent === "1", "forwarded count");
+    ack("sent");
+    ack("speaking");
+    stop();
+    drain();
+    await wait(20);
+    check(!get("messages").textContent.includes("第三") && sent.length === 2, "no replay");
+    const realNow = win.Date.now;
+    const afterReply = realNow();
+    win.Date.now = () => afterReply + 700000;
+    win.display({count: 0, room: "original"});
+    win.display(answered);
+    win.Date.now = realNow;
+    check(rows().length === 2 && !get("messages").textContent.includes("你好"), "answered message after rebind");
+    push("I (63000) StateMachine: State: idle -> listening\n");
+    await wait(1100);
+    check(sent.length === 2, "listening");
+    push("I (64000) StateMachine: State: listening -> idle\n");
+    await wait(500);
+    check(sent.length === 2, "new idle restarts wait");
+    await wait(600);
+    check(spoken.join() === "你好,第三,第二", "resume FIFO");
+    ack("busy");
+    await wait(20);
+    check(rows().length === 2 && rows()[0].textContent.includes("重试"), "busy restored");
+    get("auto").click();
+    await wait(3600);
+    check(sent.length === 3, "no auto replay");
+    rows()[0].querySelector("button").click();
+    await wait(20);
+    check(sent.length === 4 && spoken.at(-1) === "第二", "manual retry");
+    ack("sent");
+    ack("timeout");
+    await wait(20);
+    check(rows().length === 1 && get("total").textContent === "3", "sent timeout not retried");
+    rows()[0].querySelector(".quiet").click();
+    check(!rows().length && !get("empty").hidden, "ignore");
+    await win.send("中".repeat(81));
+    check(sent.length === 4, "byte limit");
+    win.display({text: "新消息\n你好"});
+    rows()[0].querySelector("button").click();
+    await wait(20);
+    check(spoken.at(-1) === "新消息 你好", "newline");
+    win.display({text: "自动下一条"});
+    win.display({text: "调整等待"});
+    get("auto").click();
+    ack("sent");
+    ack("speaking");
+    drain();
+    await wait(1100);
+    check(sent.length === 5, "no idle yet");
+    stop();
+    await wait(500);
+    check(sent.length === 5, "wait after both signals");
+    await wait(600);
+    check(sent.length === 6 && spoken.at(-1) === "自动下一条", "auto after one second");
+    ack("sent");
+    ack("speaking");
+    stop();
+    await wait(1100);
+    check(sent.length === 6, "no playback end yet");
+    drain();
+    await wait(100);
+    check(sent.length === 6, "wait after playback end");
+    get("delay").value = "0";
+    get("delay").dispatchEvent(new Event("change"));
+    await wait(20);
+    check(sent.length === 7 && spoken.at(-1) === "调整等待", "adjust pending delay");
+    get("connect").click();
+    await wait(20);
+    check(get("send").disabled && !get("auto").checked && rows().length === 1, "disconnect");
+    check(!get("auto").disabled, "can opt out before connecting");
+    for (let i = 0; i < 22; i++) win.display({text: "新弹幕" + i});
+    check(rows().length === 20 && get("skipped").textContent === "4", "bounded FIFO");
+    check(!get("messages").textContent.includes("新弹幕21"), "keeps earlier items");
+    // Simulate a fresh capture script after a room reload.
+    const bind = room => win.display({count: 0, room});
+    const old = {text: "已处理", key: "room1/42", ttl: 0};
+    bind("room1");
+    win.display(old);
+    rows()[0].querySelector(".quiet").click();
+    win.display({text: "等待中"});
+    const start = win.Date.now();
+    win.Date.now = () => start + 700000;
+    bind("room1");
+    win.display(old);
+    check(rows().length === 1 && rows()[0].textContent.includes("等待中"), "reload preserves queue and skips replay");
+    win.display({...old, key: "room1/43"});
+    check(rows().length === 2, "new ID accepted");
+    bind("room2");
+    win.display({...old, key: "room2/42"});
+    check(rows().length === 1, "room isolation");
+    bind("room1");
+    win.display(old);
+    check(rows().length === 0, "returning to original room skips replay");
+    result.textContent = "PASS";
+  } catch (error) { result.textContent = "FAIL " + error; }
+};
+</script>

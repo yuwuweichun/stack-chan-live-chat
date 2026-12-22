@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Stack-chan 弹幕助手",
+  "version": "0.4.0",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_title": "打开 Stack-chan 弹幕助手",
+    "default_icon": {
+      "16": "icons/stack-chan-16.png",
+      "24": "icons/stack-chan-24.png",
+      "32": "icons/stack-chan-32.png",
+      "48": "icons/stack-chan-48.png",
+      "128": "icons/stack-chan-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "icons/stack-chan-16.png",
+    "24": "icons/stack-chan-24.png",
+    "32": "icons/stack-chan-32.png",
+    "48": "icons/stack-chan-48.png",
+    "128": "icons/stack-chan-128.png"
+  }
+}

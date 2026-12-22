@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack-chan 弹幕终端</title>
+<link rel="icon" type="image/png" href="icons/stack-chan-32.png">
+<link rel="stylesheet" href="panel.css">
+<main>
+<header>
+  <h1>
+    <svg viewBox="0 0 32 26" width="44" aria-hidden="true" shape-rendering="crispEdges">
+      <path fill="currentColor" fill-rule="evenodd" d="M4 1h24v2h2v16h-2v2H4v-2H2V3h2zM5 4v14h22V4zM9 22h14v2h3v2H6v-2h3zM0 8h2v7H0zM30 8h2v7h-2z"/>
+      <path fill="currentColor" d="M9 8h3v5H9zm11 0h3v5h-3zm-6 5h4v2h-4z"/>
+    </svg>
+    STACK-CHAN <small>弹幕终端 <span>// LIVE CHAT</span></small>
+  </h1>
+  <time id="clock"></time>
+</header>
+<div class="links">
+  <span id="device" class="signal">USB 未连接</span>
+  <span id="room" class="signal">直播间未绑定</span>
+  <button id="connect">连接机器人</button>
+</div>
+<section id="monitor">
+  <div class="heading">
+    <h2><span aria-hidden="true">[01]</span>当前处理</h2>
+    <span id="source">空闲</span>
+  </div>
+  <div class="progress">
+    <div class="prompt">
+      <svg viewBox="0 0 94 74" aria-hidden="true" shape-rendering="crispEdges">
+        <path fill="#235738" d="M15 66h64v4H15zM24 58h46v8H24zM4 24h86v20H4z"/>
+        <path fill="#83fca7" d="M15 7h64v4h4v43h-4v4H15v-4h-4V11h4zM28 58h38v4H28zM20 62h54v4H20z"/>
+        <path fill="#0a2016" d="M17 13h60v39H17z"/>
+        <path class="face" fill="#a0ffbd" d="M29 25h6v10h-6zm30 0h6v10h-6zM41 36h3v3h6v-3h3v5H41z"/>
+        <path fill="#ffab98" d="M24 37h7v3h-7zm39 0h7v3h-7z"/>
+      </svg>
+      <span id="current" dir="auto">暂无处理中的弹幕</span>
+    </div>
+    <ol id="stages">
+      <li>合成语音</li><li>发送语音</li><li>等待 AI</li><li>语音回复</li><li>播放结束</li>
+    </ol>
+  </div>
+  <div id="status" role="status">连接机器人后可发送测试</div>
+</section>
+<section id="queue">
+  <div class="heading">
+    <h2><span aria-hidden="true">[02]</span>弹幕队列 <span class="capacity"><b id="count">0</b> / 20</span></h2>
+    <label>自动转发<input type="checkbox" id="auto" checked disabled></label>
+  </div>
+  <div class="policy">
+    <label>回复后等待
+      <select id="delay">
+        <option value="0">0 秒</option>
+        <option value="1" selected>1 秒</option>
+        <option value="2">2 秒</option>
+        <option value="3">3 秒</option>
+        <option value="5">5 秒</option>
+        <option value="10">10 秒</option>
+      </select>
+    </label>
+    <p id="mode"></p>
+  </div>
+  <ul id="messages" aria-label="待转发消息"></ul>
+  <div id="empty">
+    <span class="cursor" aria-hidden="true">&gt;_</span>
+    <strong>暂无待转发消息</strong>
+    <p id="hint">在直播间点击扩展图标，开始接收弹幕</p>
+  </div>
+  <div class="stats">
+    <span>已转发 <b id="total">0</b></span>
+    <span>已跳过 <b id="skipped">0</b></span>
+  </div>
+</section>
+<section class="commands">
+  <div class="heading"><h2><span aria-hidden="true">[03]</span>控制台</h2></div>
+  <div class="command-list">
+    <details open>
+      <summary>直播互动</summary>
+      <label>观众入场时按昵称打招呼<input type="checkbox" id="join" checked></label>
+      <label>收到礼物时表演<input type="checkbox" id="gift" checked></label>
+      <button id="dance" disabled>表演一次 · 4 秒</button>
+      <p>互动与弹幕共用队列。请给机器人留出转头空间。</p>
+    </details>
+    <details id="tools" open>
+      <summary>发送测试</summary>
+      <form id="test"><input aria-label="测试问题" type="text" id="question" required value="你最喜欢什么颜色？"><button id="send" disabled>发送测试</button></form>
+      <p>运行 <code>live-chat/start.sh</code>，在机器人上打开 AI.AGENT 或 FAIRY。测试不计入统计。</p>
+    </details>
+    <details id="logBox">
+      <summary>运行日志</summary>
+      <ol id="log" aria-label="最近 50 条状态记录"></ol>
+    </details>
+    <details id="settingsBox" hidden>
+      <summary>调整直播间选择器</summary>
+      <form id="settings">
+        <label>弹幕正文<input type="text" id="selector" placeholder="留空使用默认规则"></label>
+        <label>入场及礼物提示整行<input type="text" id="events" placeholder="留空使用默认规则"></label>
+        <p>应用后将暂停自动转发。</p><button>应用</button>
+      </form>
+    </details>
+  </div>
+</section>
+<footer><span>弹幕会发送至当前 AI 服务。公开直播时建议关闭敏感设备控制工具。</span><span id="version"></span></footer>
+</main>
+<script src="panel.js"></script>
+</html>

@@ -13,6 +13,13 @@ endmenu
 
 menu "Xiaozhi Assistant"
 
+config STACKCHAN_LIVE_CHAT
+    bool "Accept live chat via USB Serial/JTAG"
+    depends on BOARD_TYPE_M5STACK_STACK_CHAN && ESP_CONSOLE_SECONDARY_USB_SERIAL_JTAG
+    default n
+    help
+        Allow a trusted USB host to submit questions to the active assistant.
+
 config STACKCHAN_AI_AUDIO_TRIAL
     bool "Try WebSocket playback and 80 ms I2S buffers on StackChan"
     depends on BOARD_TYPE_M5STACK_STACK_CHAN

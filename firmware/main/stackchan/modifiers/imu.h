@@ -37,7 +37,10 @@ public:
         // 收到晃动事件
         if (_event_shake) {
             _event_shake = false;
-            handle_shake_start(stackchan, now);
+            // Do not take over locks owned by an active choreography.
+            if (_is_reacting || (stackchan.hasAvatar() && !stackchan.avatar().isModifyLocked() && !stackchan.motion().isModifyLocked())) {
+                handle_shake_start(stackchan, now);
+            }
         }
 
         // 如果处于晃动反应状态

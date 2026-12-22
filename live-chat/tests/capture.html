@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<body>
+<pre id="result">WAIT</pre>
+<div data-e2e="live-chat-message">观众：之前的弹幕</div>
+<script>
+const received = [];
+let setup, change, stop;
+window.chrome.runtime = {onConnect: {addListener: fn => setup = fn}};
+</script>
+<script src="../extension/capture.js"></script>
+<script>
+setup({
+  name: "live",
+  onMessage: {addListener: fn => change = fn},
+  onDisconnect: {addListener: fn => stop = fn},
+  postMessage: message => received.push(message)
+});
+change("");
+const row = document.querySelector("div");
+row.textContent = "观众：新问题";
+document.body.insertAdjacentHTML("beforeend", '<div data-e2e="live-chat-message">进入直播间</div>');
+document.body.insertAdjacentHTML("beforeend", `
+  <div class="webcast-chatroom___bottom-message"><span class="webcast-chatroom___nickname">小明</span> 来了</div>
+  <div class="webcast-chatroom___item">小红 加入了直播间</div>
+  <div class="webcast-chatroom___item">小绿 送出了 玫瑰</div>
+  <div class="webcast-chatroom___item">观众：小绿送出了玫瑰</div>`);
+setTimeout(() => {
+  change(".custom");
+  document.body.insertAdjacentHTML("beforeend", '<div class="custom">另一条弹幕</div>');
+  setTimeout(() => {
+    stop();
+    const messages = received.filter(x => x.text).map(x => x.kind + "/" + x.text);
+    document.querySelector("#result").textContent = messages.join() === "chat/新问题,join/小明,join/小红,gift/小绿 送出了 玫瑰,chat/小绿送出了玫瑰,chat/另一条弹幕" ? "PASS" : "FAIL " + messages;
+  }, 500);
+}, 500);
+</script>

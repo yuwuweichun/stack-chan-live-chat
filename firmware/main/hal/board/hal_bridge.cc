@@ -116,6 +116,9 @@ void start_xiaozhi_app()
     // Initialize and run the application
     auto& app = Application::GetInstance();
     app.Initialize();
+#ifdef CONFIG_STACKCHAN_LIVE_CHAT
+    app.StartLiveChat();
+#endif
     app.Run();  // This function runs the main event loop and never returns
 }
 
