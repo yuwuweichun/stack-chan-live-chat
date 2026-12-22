@@ -144,7 +144,6 @@ void Hal::xiaozhi_board_init()
 
 static void _stackchan_update_task(void* param)
 {
-    const auto onReady = *static_cast<Hal::AssistantReadyCallback*>(param);
     bool is_setup_done = false;
 
     while (1) {
@@ -164,7 +163,6 @@ static void _stackchan_update_task(void* param)
         }
 
         if (!is_setup_done) {
-            if (onReady) onReady();
             // Setup when xiaozhi ready
             GetHAL().startSntp();
             view::create_home_indicator([]() { GetHAL().requestWarmReboot(0); }, 0x81DBBD, 0x134233);
@@ -198,7 +196,7 @@ void Hal::startXiaozhi()
     });
 
     // Start stackchan update task
-    xTaskCreatePinnedToCore(_stackchan_update_task, "stackchan", 4096, &_assistant_ready, 3, NULL, 1);
+    xTaskCreatePinnedToCore(_stackchan_update_task, "stackchan", 4096, NULL, 3, NULL, 1);
 
     hal_bridge::start_xiaozhi_app();
 }

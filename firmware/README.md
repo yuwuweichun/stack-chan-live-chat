@@ -1,7 +1,7 @@
 
 ## Live chat
 
-[Stack-chan 弹幕助手](../live-chat/README.md) connects a Bilibili or Douyin live room to AI.AGENT or FAIRY over USB. Enable `STACKCHAN_LIVE_CHAT` for this optional feature.
+[Stack-chan 弹幕助手](../live-chat/README.md) connects a Bilibili or Douyin live room to AI.AGENT over USB. Enable `STACKCHAN_LIVE_CHAT` for this optional feature.
 
 ## Build
 

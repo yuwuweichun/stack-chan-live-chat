@@ -58,7 +58,7 @@ function controls() {
   el("device").classList.toggle("active", !!usb);
   el("room").classList.toggle("active", listening);
   el("auto").disabled = !listening;
-  const labels = {launcher: "请打开 AI.AGENT 或 FAIRY", starting: "启动中", speaking: "正在说话", listening: "正在听", connecting: "正在连接 AI", activating: "正在激活"};
+  const labels = {launcher: "请打开 AI.AGENT", starting: "启动中", speaking: "正在说话", listening: "正在听", connecting: "正在连接 AI", activating: "正在激活"};
   const activity = labels[robotState] || (draining ? "等待播放结束" : robotState === "idle" ? "已待机" : "");
   el("device").textContent = usb ? "USB 已连接" + (activity ? " · " + activity : "") : "USB 未连接";
   el("send").disabled = !usb || !!pending || robotBusy();
@@ -216,7 +216,7 @@ function response(line) {
   line = line.replace(/\x1b\[[\d;]*m/g, "");
   if (/\[Launcher\] on open|boot: Loaded app from partition/.test(line)) {
     updateRobot("launcher");
-    status("设备刚启动，请在屏幕打开 AI.AGENT 或 FAIRY，等待联网", true);
+    status("设备刚启动，请在屏幕打开 AI.AGENT，等待联网", true);
     return;
   }
   const transition = line.match(/^(?:I \(\d+\) )?StateMachine: State: (\w+) -> (\w+)/);
