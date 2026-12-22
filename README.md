@@ -6,7 +6,7 @@
 
 [使用指南](live-chat/README.md) · [固件编译](firmware/README.md) · [上游项目说明](UPSTREAM.md)
 
-![弹幕助手界面示例，展示当前回答和排队的弹幕](preview/live-chat/terminal.png)
+![弹幕终端宽屏示例，左侧显示处理进度，中间是弹幕队列，右侧是互动与测试控制台](preview/live-chat/terminal.png)
 
 ## Windows 快速开始
 
